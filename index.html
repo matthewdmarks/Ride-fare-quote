@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shoreline Private Car — Fare quote</title>
+  <meta name="description" content="Quote a private car ride in Sarasota and North Venice, then write the customer message with Grok.">
+  <meta name="theme-color" content="#10211c">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#trip-form">Skip to the trip</a>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14.25" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M6 18c2.2-2 3.6-2 5.8 0s3.6 2 5.8 0 3.6-2 5.8 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M8 22.5h16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <p class="brand-name">Shoreline</p>
+          <p class="brand-sub"><span class="brand-kind">Private car · </span>Sarasota &amp; North Venice</p>
+        </div>
+      </div>
+      <button type="button" class="btn ghost" id="open-rates" aria-haspopup="dialog">Rate card</button>
+    </header>
+
+    <main class="layout">
+      <section class="panel" aria-labelledby="trip-heading">
+        <div class="panel-head">
+          <h1 id="trip-heading">Quote a ride</h1>
+          <p class="lede">Miles, minutes, and the rate card on this browser. Then a message the customer can answer.</p>
+        </div>
+        <form id="trip-form" class="form">
+          <label class="field">
+            <span>Customer name <span class="optional">optional</span></span>
+            <input name="customerName" autocomplete="name" maxlength="80" value="Jordan Hale">
+          </label>
+          <label class="field">
+            <span>Pickup</span>
+            <input name="pickup" autocomplete="street-address" maxlength="160" required value="218 Riverview Lane, North Venice, FL">
+          </label>
+          <label class="field">
+            <span>Drop-off</span>
+            <input name="dropoff" autocomplete="street-address" maxlength="160" required value="Sarasota-Bradenton International (SRQ)">
+          </label>
+          <div class="grid-3">
+            <label class="field">
+              <span>Miles</span>
+              <input name="miles" type="number" inputmode="decimal" min="0" max="500" step="0.1" required value="24">
+            </label>
+            <label class="field">
+              <span>Minutes</span>
+              <input name="minutes" type="number" inputmode="decimal" min="0" max="720" step="1" required value="38">
+            </label>
+            <label class="field">
+              <span>Passengers</span>
+              <input name="passengers" type="number" inputmode="numeric" min="1" max="8" step="1" required value="2">
+            </label>
+          </div>
+          <div class="grid-2">
+            <label class="field">
+              <span>Pickup date and time</span>
+              <input name="pickupAt" type="datetime-local" required value="2026-12-08T15:30">
+            </label>
+            <label class="field">
+              <span>Vehicle</span>
+              <select name="vehicleType">
+                <option value="sedan" selected>Sedan</option>
+                <option value="suv">SUV</option>
+              </select>
+            </label>
+          </div>
+          <label class="switch">
+            <input type="checkbox" name="roundTrip">
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span>
+              <span class="switch-title">Round trip</span>
+              <span class="switch-help">Miles and minutes are one way. The return doubles that fare, then the discount comes off.</span>
+            </span>
+          </label>
+          <fieldset>
+            <legend>Extras</legend>
+            <label class="check">
+              <input type="checkbox" name="airportPickup">
+              <span>Airport pickup</span>
+            </label>
+            <div class="grid-2">
+              <label class="field">
+                <span>Extra stops</span>
+                <input name="extraStops" type="number" inputmode="numeric" min="0" max="10" step="1" value="1">
+              </label>
+              <label class="field">
+                <span>Wait time (minutes)</span>
+                <input name="waitMinutes" type="number" inputmode="decimal" min="0" max="240" step="1" value="10">
+              </label>
+            </div>
+          </fieldset>
+          <p class="form-error" id="fare-error" hidden></p>
+          <div class="form-actions">
+            <button type="button" class="btn text" id="load-sample">Load sample trip</button>
+            <button type="button" class="btn text" id="clear-trip">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="panel estimate" aria-labelledby="estimate-heading">
+        <div class="estimate-hero">
+          <p class="eyebrow" id="estimate-heading">Estimate</p>
+          <p class="total" id="total" aria-live="polite">$115.60</p>
+          <p class="total-meta" id="total-meta"></p>
+        </div>
+        <div class="estimate-body">
+          <ul class="lines" id="lines"></ul>
+          <div class="grand">
+            <span>Total</span>
+            <span id="grand-total">$115.60</span>
+          </div>
+          <p class="warn" id="capacity-note" hidden></p>
+
+          <section class="writer" aria-labelledby="writer-heading">
+            <h2 id="writer-heading">Customer message</h2>
+            <div class="writer-controls">
+              <div class="segment" role="radiogroup" aria-label="Message format">
+                <label>
+                  <input type="radio" name="format" value="sms" checked>
+                  Text message
+                </label>
+                <label>
+                  <input type="radio" name="format" value="email">
+                  Email
+                </label>
+              </div>
+              <label class="field tone-field">
+                <span>Tone</span>
+                <select id="tone">
+                  <option value="professional" selected>Professional</option>
+                  <option value="warm">Warm</option>
+                  <option value="brief">Brief</option>
+                </select>
+              </label>
+            </div>
+            <button type="button" class="btn primary" id="write-quote">Write quote with Grok</button>
+            <p class="hint" id="quote-blocked" hidden>Add a pickup, drop-off, and pickup time to write the quote.</p>
+            <p class="hint">Uses Grok when this server has an xAI API key. With no key, a built-in template is used. The label under the message says which one wrote it.</p>
+            <p class="form-error" id="quote-error" role="alert" hidden></p>
+            <div id="quote-result" hidden>
+              <div class="badge-row">
+                <span class="badge" id="source-badge"></span>
+                <button type="button" class="btn small" id="copy-quote">Copy</button>
+              </div>
+              <p class="stale" id="stale-note" hidden>The trip or the message options changed. Write the quote again to refresh it.</p>
+              <pre class="quote-text" id="quote-text" tabindex="0"></pre>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <p>Sarasota · North Venice · Osprey · Nokomis</p>
+      <p>The total uses the rate card saved in this browser. It is a quote until you confirm it with the customer.</p>
+    </footer>
+  </div>
+
+  <dialog id="rates-dialog" aria-labelledby="rates-title">
+    <div class="dialog-head">
+      <div>
+        <h2 id="rates-title">Rate card</h2>
+        <p class="lede">Saved in this browser. Every quote uses these rates.</p>
+      </div>
+      <button type="button" class="icon-btn" id="close-rates" aria-label="Close rate card">×</button>
+    </div>
+    <form id="settings-form" autocomplete="off">
+      <div class="dialog-body">
+        <fieldset>
+          <legend>Company</legend>
+          <div class="grid-2">
+            <label class="field">
+              <span>Name on the quote</span>
+              <input name="companyName" maxlength="80" autocomplete="organization">
+            </label>
+            <label class="field">
+              <span>Phone <span class="optional">optional</span></span>
+              <input name="companyPhone" type="tel" maxlength="40" autocomplete="tel" placeholder="(941) 555-0148">
+            </label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Meter</legend>
+          <div class="grid-2">
+            <label class="field"><span>Base fare ($)</span><input name="baseFare" type="number" inputmode="decimal" min="0" max="500" step="0.01"></label>
+            <label class="field"><span>Per mile ($)</span><input name="perMile" type="number" inputmode="decimal" min="0" max="50" step="0.01"></label>
+            <label class="field"><span>Per minute ($)</span><input name="perMinute" type="number" inputmode="decimal" min="0" max="20" step="0.01"></label>
+            <label class="field"><span>Minimum fare ($)</span><input name="minimumFare" type="number" inputmode="decimal" min="0" max="2000" step="0.01"></label>
+          </div>
+          <p class="hint">The minimum is applied after the late-night surcharge. A round-trip discount can bring the total under twice the minimum.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Extras</legend>
+          <div class="grid-3">
+            <label class="field"><span>Airport fee ($)</span><input name="airportFee" type="number" inputmode="decimal" min="0" max="200" step="0.01"></label>
+            <label class="field"><span>Per stop ($)</span><input name="perStopFee" type="number" inputmode="decimal" min="0" max="100" step="0.01"></label>
+            <label class="field"><span>Wait, per minute ($)</span><input name="waitPerMinute" type="number" inputmode="decimal" min="0" max="20" step="0.01"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Adjustments</legend>
+          <div class="grid-3">
+            <label class="field"><span>Late-night surcharge (%)</span><input name="lateNightSurchargePercent" type="number" inputmode="decimal" min="0" max="100" step="0.5"></label>
+            <label class="field"><span>Starts at hour</span><input name="lateNightStartHour" type="number" inputmode="numeric" min="0" max="23" step="1"></label>
+            <label class="field"><span>Ends at hour</span><input name="lateNightEndHour" type="number" inputmode="numeric" min="0" max="23" step="1"></label>
+          </div>
+          <p class="hint">The window includes the start hour and stops before the end hour. 22 and 6 means 10:00 PM until 6:00 AM. Set both hours the same to turn the surcharge off.</p>
+          <div class="grid-2">
+            <label class="field"><span>SUV multiplier</span><input name="suvMultiplier" type="number" inputmode="decimal" min="1" max="3" step="0.05"></label>
+            <label class="field"><span>Round-trip discount (%)</span><input name="roundTripDiscountPercent" type="number" inputmode="decimal" min="0" max="100" step="0.5"></label>
+          </div>
+          <p class="hint">An SUV multiplier of 1.25 adds 25% to the base fare, miles, and time. Miles and minutes stay one way; the return doubles that total, then the discount comes off.</p>
+        </fieldset>
+      </div>
+      <div class="dialog-foot">
+        <p class="form-error" id="settings-error" hidden></p>
+        <p class="hint">Saved in this browser as you edit. A number outside the range is ignored until it is valid.</p>
+        <div class="dialog-actions">
+          <button type="button" class="btn text" id="reset-rates">Reset to defaults</button>
+          <button type="button" class="btn primary dialog-done" id="done-rates">Done</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+  <noscript>
+    <p class="noscript">This quote tool needs JavaScript to price the trip and write the message.</p>
+  </noscript>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
